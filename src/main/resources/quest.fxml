@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<!--
+  FXML-разметка главного окна приложения.
+  Содержит экран выбора сценария и экран игры.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ru.sut.scenario.ui.QuestController"
+            styleClass="root-pane"
+            prefWidth="900" prefHeight="650">
+
+    <!-- Верхняя панель с заголовком приложения -->
+    <top>
+        <HBox styleClass="header" alignment="CENTER_LEFT" spacing="10">
+            <padding><Insets top="12" right="20" bottom="12" left="20"/></padding>
+            <Label text="Менеджер сценариев" styleClass="app-title">
+                <font><Font name="System Bold" size="20"/></font>
+            </Label>
+            <Label fx:id="statusLabel" text="Готов к работе" styleClass="status-label"/>
+        </HBox>
+    </top>
+
+    <!-- Центральная область -->
+    <center>
+        <VBox spacing="10">
+            <padding><Insets top="15" right="20" bottom="15" left="20"/></padding>
+
+            <!-- Экран выбора сценария -->
+            <VBox fx:id="selectionView" spacing="10" visible="true">
+                <Label text="Доступные сценарии:" styleClass="section-title">
+                    <font><Font name="System Bold" size="15"/></font>
+                </Label>
+                <ListView fx:id="scenarioListView" VBox.vgrow="ALWAYS"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button text="Начать сценарий" onAction="#onStartScenario"
+                            styleClass="btn-primary" defaultButton="true"/>
+                    <Button text="Обновить список" onAction="#onRefreshScenarios"
+                            styleClass="btn-secondary"/>
+                </HBox>
+                <Label fx:id="scenarioDetailLabel" styleClass="detail-label"
+                       wrapText="true" prefHeight="80"/>
+            </VBox>
+
+            <!-- Экран игры -->
+            <VBox fx:id="gameView" spacing="10" visible="false">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label fx:id="scenarioTitleLabel" styleClass="scenario-title">
+                        <font><Font name="System Bold" size="16"/></font>
+                    </Label>
+                    <Label fx:id="inventoryLabel" styleClass="inventory-label"
+                           text="Инвентарь: пусто"/>
+                </HBox>
+                <ScrollPane fitToWidth="true" prefHeight="280" VBox.vgrow="ALWAYS">
+                    <TextArea fx:id="storyTextArea" editable="false"
+                              wrapText="true" styleClass="story-text"
+                              prefWidth="850"/>
+                </ScrollPane>
+                <VBox fx:id="choicesBox" spacing="8"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button text="Выйти в меню" onAction="#onBackToMenu"
+                            styleClass="btn-secondary"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+
+    <!-- Нижняя панель -->
+    <bottom>
+        <HBox styleClass="footer" alignment="CENTER">
+            <padding><Insets top="8" bottom="8"/></padding>
+            <Label text="Курсовая работа. Разработка защищенных сетевых приложений."
+                   styleClass="footer-label"/>
+        </HBox>
+    </bottom>
+</BorderPane>

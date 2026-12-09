@@ -1,0 +1,7 @@
+# Сценарий со ссылкой на несуществующий узел
+title: Битая ссылка
+start: start
+
+[start]
+TEXT: Начало.
+CHOICE: Идти в никуда -> nonexistent

@@ -1,0 +1,34 @@
+# Тестовый сценарий для unit-тестов парсера
+title: Тестовый квест
+description: Сценарий для проверки парсера
+author: Тестировщик
+start: start
+
+[start]
+TEXT: Вы в начале тестового сценария.
+CHOICE: Идти направо -> right
+CHOICE: Идти налево -> left
+
+[right]
+TEXT: Вы пошли направо и нашли меч.
+GIVE: sword
+CHOICE: Вернуться -> start
+CHOICE: В пещеру -> cave
+
+[left]
+TEXT: Вы пошли налево. Перед вами сундук.
+CHOICE_IF: sword | Открыть сундук мечом -> treasure
+CHOICE: Вернуться -> start
+
+[cave]
+TEXT: Тёмная пещера. Здесь дракон.
+CHOICE_IF: sword | Сразиться с драконом -> victory
+CHOICE: Убежать -> start
+
+[treasure]
+TEXT: Вы открыли сундук и нашли сокровище!
+END: win
+
+[victory]
+TEXT: Вы победили дракона!
+END: win

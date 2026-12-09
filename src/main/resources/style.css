@@ -1,0 +1,101 @@
+.root-pane {
+    -fx-background-color: #f5f5f7;
+}
+
+.header {
+    -fx-background-color: #2c3e50;
+}
+
+.app-title {
+    -fx-text-fill: #ffffff;
+}
+
+.status-label {
+    -fx-text-fill: #bdc3c7;
+    -fx-font-size: 12;
+}
+
+.section-title {
+    -fx-text-fill: #2c3e50;
+}
+
+.scenario-title {
+    -fx-text-fill: #34495e;
+}
+
+.detail-label {
+    -fx-text-fill: #555555;
+    -fx-font-size: 13;
+}
+
+.story-text {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2c3e50;
+    -fx-font-size: 14;
+    -fx-padding: 10;
+}
+
+.inventory-label {
+    -fx-text-fill: #16a085;
+    -fx-font-size: 12;
+}
+
+.choice-button {
+    -fx-background-color: #3498db;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.choice-button:hover {
+    -fx-background-color: #2980b9;
+}
+
+.btn-primary {
+    -fx-background-color: #27ae60;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+    -fx-padding: 8 20 8 20;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #229954;
+}
+
+.btn-secondary {
+    -fx-background-color: #95a5a6;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+    -fx-padding: 8 20 8 20;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #7f8c8d;
+}
+
+.footer {
+    -fx-background-color: #ecf0f1;
+}
+
+.footer-label {
+    -fx-text-fill: #7f8c8d;
+    -fx-font-size: 11;
+}
+
+.ending-win {
+    -fx-text-fill: #27ae60;
+    -fx-font-weight: bold;
+}
+
+.ending-lose {
+    -fx-text-fill: #c0392b;
+    -fx-font-weight: bold;
+}
+
+.ending-neutral {
+    -fx-text-fill: #2980b9;
+    -fx-font-weight: bold;
+}

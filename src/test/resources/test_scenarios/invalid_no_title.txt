@@ -1,0 +1,6 @@
+# Сценарий без title — должен вызывать ошибку парсера
+start: start
+
+[start]
+TEXT: Только текст.
+END: neutral

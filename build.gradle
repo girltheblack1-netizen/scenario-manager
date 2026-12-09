@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'ru.sut'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // log4j2 — требование 4.1
+    implementation 'org.apache.logging.log4j:log4j-core:2.22.1'
+    implementation 'org.apache.logging.log4j:log4j-api:2.22.1'
+
+    // JUnit 5 — требование 4.3
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+javafx {
+    version = '17.0.8'
+    modules = ['javafx.controls', 'javafx.fxml']
+}
+
+application {
+    mainClass = 'ru.sut.scenario.Launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'ru.sut.scenario.Launcher',
+            'Implementation-Title': 'Scenario Manager',
+            'Implementation-Version': version
+        )
+    }
+}
+
+shadowJar {
+    archiveBaseName = 'scenario-manager'
+    archiveClassifier = ''
+    archiveVersion = version
+    mergeServiceFiles()
+}
+
+// Задача для генерации JavaDoc — требование 4.5
+javadoc {
+    destinationDir = file("${buildDir}/docs/javadoc")
+    options.encoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PUBLIC
+    options.author = true
+    options.windowTitle = 'Scenario Manager JavaDoc'
+    options.docTitle = "<h1>Scenario Manager API Documentation</h1>"
+    failOnError = false
+}
