@@ -21,8 +21,8 @@
 ## Требования
 
 - JDK 17 или выше
-- Gradle 8.x (или используется обёртка `gradlew`)
-- Интернет для загрузки зависимостей (JavaFX, log4j2, JUnit 5)
+- Операционная система Windows, Linux или macOS
+- Интернет-соединение (для первой загрузки Gradle Wrapper и зависимостей)
 
 ## Структура проекта
 
@@ -30,8 +30,14 @@
 scenario-manager/
 ├── build.gradle                          # конфигурация сборки Gradle
 ├── settings.gradle                       # настройки проекта
+├── gradlew / gradlew.bat                 # скрипты запуска Gradle Wrapper
+├── gradle/wrapper/                       # движок Gradle Wrapper
+│   ├── gradle-wrapper.jar                # загрузчик Gradle
+│   └── gradle-wrapper.properties         # версия Gradle для загрузки
+├── .gitignore                            # исключаемые файлы (build/, .gradle/)
 ├── src/main/java/ru/sut/scenario/
 │   ├── Main.java                         # точка входа JavaFX
+│   ├── Launcher.java                     # точка входа для jar
 │   ├── core/
 │   │   ├── Choice.java                   # вариант выбора
 │   │   ├── EndingType.java               # тип концовки
@@ -71,38 +77,51 @@ scenario-manager/
 
 ## Сборка и запуск
 
+Проект использует Gradle Wrapper — встроенный загрузчик системы сборки, не требующий предварительной установки Gradle. При первом запуске Gradle автоматически загрузит необходимые зависимости (около 100 МБ).
+
 ### Сборка проекта
 
+На Windows:
+```cmd
+.\gradlew build
+```
+
+На Linux / macOS:
 ```bash
-cd scenario-manager
-gradle build
+./gradlew build
 ```
 
 ### Запуск приложения
 
-```bash
-gradle run
+На Windows:
+```cmd
+.\gradlew run
 ```
 
-или собранным jar-файлом:
-
+На Linux / macOS:
 ```bash
-java -jar build/libs/scenario-manager-1.0.0.jar
+./gradlew run
 ```
+
+После завершения сборки откроется графическое окно приложения «Менеджер сценариев».
+
+⚠️ **Важно:** запуск через `java -jar` не работает для JavaFX-приложений без дополнительных настроек, так как JavaFX требует нативные библиотеки (`.dll` на Windows), которые Gradle подключает автоматически при использовании задачи `run`.
 
 ### Запуск тестов
 
 ```bash
-gradle test
+./gradlew test
 ```
+
+Запускает 27 модульных тестов JUnit 5.
 
 ### Генерация JavaDoc
 
 ```bash
-gradle javadoc
+./gradlew javadoc
 ```
 
-Документация будет создана в `build/docs/javadoc/`.
+Документация будет создана в папке `build/docs/javadoc/`.
 
 ## Формат файла сценария
 
@@ -133,10 +152,10 @@ END: win
 | `start:`    | Идентификатор стартового узла                           |
 | `[id]`      | Заголовок узла                                          |
 | `TEXT:`     | Текст узла (обязательно для каждого узла)               |
-| `CHOICE:`   | Безусловный выбор: `текст -> узел`                       |
+| `CHOICE:`   | Безусловный выбор: `текст -> узел`                      |
 | `CHOICE_IF:`| Условный выбор: `предмет \| текст -> узел`              |
-| `GIVE:`     | Предмет, выдаваемый при входе в узел                     |
-| `END:`      | Концовка: `win`, `lose` или `neutral`                    |
+| `GIVE:`     | Предмет, выдаваемый при входе в узел                    |
+| `END:`      | Концовка: `win`, `lose` или `neutral`                   |
 
 ### Файл аннотации (description.meta)
 
@@ -173,7 +192,14 @@ estimated_time: 10 мин
 2. **Космическая Одиссея** — выживание на повреждённом звездолёте
 3. **Дело о пропавшем реликварии** — детективное расследование
 
+## Возможные проблемы
+
+- **Ошибка «No toolkit found»** — возникает при попытке запуска через `java -jar`. Используйте только `gradlew run`, так как JavaFX требует нативные библиотеки, которые Gradle подключает автоматически.
+- **Ошибка «Could not find or load main class org.gradle.wrapper.GradleWrapperMain»** — отсутствует файл `gradle/wrapper/gradle-wrapper.jar`. Установите Gradle системно и выполните `gradle wrapper` в корне проекта.
+- **Пустой список сценариев** — проверьте наличие папки `scenarios/` рядом с файлом `build.gradle` и наличие в ней файлов `scenario.txt`.
+
 ## Автор
 
 Курсовая работа по дисциплине «Разработка защищённых сетевых приложений»
 СПбГУТ им. проф. М.А. Бонч-Бруевича
+Студент: Щепочкина А.В., группа ИБТС-2513
