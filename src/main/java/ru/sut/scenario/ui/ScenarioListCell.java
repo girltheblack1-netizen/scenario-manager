@@ -13,6 +13,12 @@ import ru.sut.scenario.loader.LoadedScenario;
  */
 public class ScenarioListCell extends ListCell<LoadedScenario> {
 
+    /**
+     * Создаёт ячейку списка сценариев.
+     */
+    public ScenarioListCell() {
+    }
+
     @Override
     protected void updateItem(LoadedScenario item, boolean empty) {
         super.updateItem(item, empty);

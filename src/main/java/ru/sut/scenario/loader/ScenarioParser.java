@@ -165,6 +165,11 @@ public class ScenarioParser {
         void startNode(String header) {
             finalizeNode();
             currentNodeId = extractNodeId(header);
+            if (nodes.containsKey(currentNodeId)) {
+                throw new ScenarioParseException(
+                    "Повторяющийся идентификатор узла '" + currentNodeId + "'",
+                    lineNumber);
+            }
             currentText = null;
             currentChoices = new ArrayList<>();
             currentItems = new ArrayList<>();

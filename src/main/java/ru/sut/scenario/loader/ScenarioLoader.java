@@ -34,6 +34,8 @@ import java.util.stream.Stream;
  * </pre>
  * <p>
  * Использует Stream API для обхода каталогов и фильтрации — требование 4.6.
+ * Размер загружаемых файлов ограничен константой {@link #MAX_FILE_SIZE}
+ * для предотвращения исчерпания памяти при загрузке специально подготовленных файлов.
  * </p>
  *
  * @author Student
@@ -47,6 +49,9 @@ public class ScenarioLoader {
 
     /** Расширение файлов сценариев. */
     public static final String SCENARIO_EXTENSION = ".txt";
+
+    /** Максимальный допустимый размер файла сценария (1 МБ). */
+    public static final long MAX_FILE_SIZE = 1_048_576L;
 
     private final ScenarioParser parser;
 
@@ -133,10 +138,14 @@ public class ScenarioLoader {
 
     /**
      * Загружает один сценарий из файла или директории.
+     * <p>
+     * Перед разбором проверяет размер файла: если он превышает
+     * {@link #MAX_FILE_SIZE}, выбрасывает {@link IOException}.
+     * </p>
      *
      * @param entry путь к файлу или директории
      * @return загруженный сценарий с аннотацией
-     * @throws IOException при ошибке чтения
+     * @throws IOException при ошибке чтения или превышении размера
      * @throws ScenarioParseException при ошибке разбора
      */
     private LoadedScenario loadOne(Path entry) throws IOException {
@@ -150,11 +159,28 @@ public class ScenarioLoader {
             annotationFile = scenarioFile.resolveSibling(
                 stripExtension(scenarioFile) + ".meta");
         }
+        checkFileSize(scenarioFile);
         Scenario scenario = parser.parse(scenarioFile);
         ScenarioAnnotation annotation = ScenarioAnnotation.readOrDefault(annotationFile);
         LOG.info("Загружен сценарий: {} ({} узлов)",
             scenario.getTitle(), scenario.getNodeCount());
         return new LoadedScenario(scenario, annotation, scenarioFile);
+    }
+
+    /**
+     * Проверяет, что размер файла не превышает допустимый лимит.
+     *
+     * @param file путь к файлу
+     * @throws IOException если размер файла превышает {@link #MAX_FILE_SIZE}
+     */
+    private void checkFileSize(Path file) throws IOException {
+        long size = Files.size(file);
+        if (size > MAX_FILE_SIZE) {
+            throw new IOException(
+                "Файл сценария '" + file.getFileName() + "' превышает максимальный размер "
+                + (MAX_FILE_SIZE / 1_048_576) + " МБ (текущий размер: "
+                + (size / 1_048_576) + " МБ)");
+        }
     }
 
     /**

@@ -41,6 +41,12 @@ public class Main extends Application {
     private static final int HEIGHT = 650;
 
     /**
+     * Создаёт приложение «Менеджер сценариев».
+     */
+    public Main() {
+    }
+
+    /**
      * Точка входа для запуска из командной строки.
      *
      * @param args аргументы командной строки

@@ -33,7 +33,9 @@ import java.util.ResourceBundle;
  * обрабатывает выбор пользователя и переходы между узлами.
  * </p>
  * <p>
- * Все значимые действия логируются через log4j2.
+ * Все значимые действия логируются через log4j2. Все вызовы к движку
+ * и загрузчику обёрнуты в try-catch — ошибки не приводят к аварийному
+ * завершению приложения, а отображаются пользователю в строке статуса.
  * </p>
  *
  * @author Student
@@ -61,6 +63,13 @@ public class QuestController implements Initializable {
     /** Список загруженных сценариев. */
     private List<LoadedScenario> loadedScenarios = List.of();
 
+    /**
+     * Создаёт контроллер главного окна.
+     * Инициализирует загрузчик сценариев и движок игры.
+     */
+    public QuestController() {
+    }
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         LOG.info("Инициализация контроллера UI");
@@ -72,6 +81,10 @@ public class QuestController implements Initializable {
 
     /**
      * Перезагружает список сценариев из папки.
+     * <p>
+     * Ошибки загрузки перехватываются и отображаются в строке статуса
+     * без аварийного завершения приложения.
+     * </p>
      */
     private void reloadScenarios() {
         Path folder = ScenarioLoader.defaultScenariosFolder();
@@ -89,6 +102,11 @@ public class QuestController implements Initializable {
             statusLabel.setText("Ошибка: " + e.getMessage());
             loadedScenarios = List.of();
             scenarioListView.setItems(FXCollections.observableArrayList());
+        } catch (Exception e) {
+            LOG.error("Непредвиденная ошибка при загрузке сценариев: {}", e.getMessage(), e);
+            statusLabel.setText("Непредвиденная ошибка: " + e.getMessage());
+            loadedScenarios = List.of();
+            scenarioListView.setItems(FXCollections.observableArrayList());
         }
     }
 
@@ -102,16 +120,24 @@ public class QuestController implements Initializable {
             scenarioDetailLabel.setText("");
             return;
         }
-        String text = String.format("Жанр: %s | Сложность: %s | Время: %s%n%s",
-            scenario.getAnnotation().getGenre(),
-            scenario.getAnnotation().getDifficulty(),
-            scenario.getAnnotation().getEstimatedTime(),
-            scenario.getAnnotation().getShortDescription());
-        scenarioDetailLabel.setText(text);
+        try {
+            String text = String.format("Жанр: %s | Сложность: %s | Время: %s%n%s",
+                scenario.getAnnotation().getGenre(),
+                scenario.getAnnotation().getDifficulty(),
+                scenario.getAnnotation().getEstimatedTime(),
+                scenario.getAnnotation().getShortDescription());
+            scenarioDetailLabel.setText(text);
+        } catch (Exception e) {
+            LOG.warn("Ошибка отображения деталей сценария: {}", e.getMessage());
+            scenarioDetailLabel.setText("Не удалось загрузить описание");
+        }
     }
 
     /**
      * Обработчик кнопки "Начать сценарий".
+     * <p>
+     * Все исключения от движка перехватываются и отображаются пользователю.
+     * </p>
      */
     @FXML
     void onStartScenario() {
@@ -120,7 +146,12 @@ public class QuestController implements Initializable {
             statusLabel.setText("Выберите сценарий из списка");
             return;
         }
-        startGame(selected);
+        try {
+            startGame(selected);
+        } catch (Exception e) {
+            LOG.error("Ошибка запуска сценария: {}", e.getMessage(), e);
+            statusLabel.setText("Ошибка запуска: " + e.getMessage());
+        }
     }
 
     /**
@@ -128,7 +159,12 @@ public class QuestController implements Initializable {
      */
     @FXML
     void onRefreshScenarios() {
-        reloadScenarios();
+        try {
+            reloadScenarios();
+        } catch (Exception e) {
+            LOG.error("Ошибка обновления списка: {}", e.getMessage(), e);
+            statusLabel.setText("Ошибка обновления: " + e.getMessage());
+        }
     }
 
     /**
@@ -143,6 +179,7 @@ public class QuestController implements Initializable {
      * Запускает выбранный сценарий.
      *
      * @param loaded загруженный сценарий
+     * @throws IllegalStateException если движок не может запустить сценарий
      */
     private void startGame(LoadedScenario loaded) {
         Objects.requireNonNull(loaded, "Сценарий не может быть null");
@@ -155,23 +192,35 @@ public class QuestController implements Initializable {
 
     /**
      * Отображает текущий узел: текст, инвентарь, варианты выбора.
+     * <p>
+     * Обёрнуто в try-catch для защиты от IllegalStateException
+     * (например, если сценарий не был запущен).
+     * </p>
      */
     private void renderCurrentNode() {
-        ScenarioNode node = engine.getCurrentNode();
-        storyTextArea.setText(node.getText());
-        inventoryLabel.setText("Инвентарь: " + engine.getInventoryDisplay());
-        choicesBox.getChildren().clear();
-        if (engine.isFinished()) {
-            renderEnding();
-            return;
-        }
-        List<Choice> choices = engine.getAvailableChoices();
-        if (choices.isEmpty()) {
-            storyTextArea.appendText("\n\n(Нет доступных выборов)");
-            return;
-        }
-        for (Choice choice : choices) {
-            choicesBox.getChildren().add(createChoiceButton(choice));
+        try {
+            ScenarioNode node = engine.getCurrentNode();
+            storyTextArea.setText(node.getText());
+            inventoryLabel.setText("Инвентарь: " + engine.getInventoryDisplay());
+            choicesBox.getChildren().clear();
+            if (engine.isFinished()) {
+                renderEnding();
+                return;
+            }
+            List<Choice> choices = engine.getAvailableChoices();
+            if (choices.isEmpty()) {
+                storyTextArea.appendText("\n\n(Нет доступных выборов)");
+                return;
+            }
+            for (Choice choice : choices) {
+                choicesBox.getChildren().add(createChoiceButton(choice));
+            }
+        } catch (IllegalStateException e) {
+            LOG.warn("Сценарий не запущен: {}", e.getMessage());
+            statusLabel.setText("Ошибка: " + e.getMessage());
+        } catch (Exception e) {
+            LOG.error("Непредвиденная ошибка при отображении узла: {}", e.getMessage(), e);
+            statusLabel.setText("Непредвиденная ошибка: " + e.getMessage());
         }
     }
 
@@ -192,6 +241,10 @@ public class QuestController implements Initializable {
 
     /**
      * Обрабатывает выбор пользователя.
+     * <p>
+     * Перехватывает IllegalArgumentException (недоступный выбор)
+     * и IllegalStateException (выбор после завершения игры).
+     * </p>
      *
      * @param choice выбранный вариант
      */
@@ -202,6 +255,12 @@ public class QuestController implements Initializable {
         } catch (IllegalArgumentException e) {
             LOG.warn("Недопустимый выбор: {}", e.getMessage());
             statusLabel.setText("Ошибка: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            LOG.warn("Невозможный выбор: {}", e.getMessage());
+            statusLabel.setText("Ошибка: " + e.getMessage());
+        } catch (Exception e) {
+            LOG.error("Непредвиденная ошибка при обработке выбора: {}", e.getMessage(), e);
+            statusLabel.setText("Непредвиденная ошибка: " + e.getMessage());
         }
     }
 
@@ -209,18 +268,23 @@ public class QuestController implements Initializable {
      * Отображает сообщение о концовке.
      */
     private void renderEnding() {
-        EndingType type = engine.getEndingType();
-        String message = switch (type) {
-            case WIN -> "\n\n=== ПОБЕДА! Вы успешно завершили сценарий. ===";
-            case LOSE -> "\n\n=== ПОРАЖЕНИЕ. Попробуйте снова! ===";
-            case NEUTRAL -> "\n\n=== Сценарий завершён. ===";
-            default -> "";
-        };
-        storyTextArea.appendText(message);
-        Button restart = new Button("Вернуться к списку сценариев");
-        restart.getStyleClass().add("btn-primary");
-        restart.setOnAction(e -> showSelectionView());
-        choicesBox.getChildren().add(restart);
+        try {
+            EndingType type = engine.getEndingType();
+            String message = switch (type) {
+                case WIN -> "\n\n=== ПОБЕДА! Вы успешно завершили сценарий. ===";
+                case LOSE -> "\n\n=== ПОРАЖЕНИЕ. Попробуйте снова! ===";
+                case NEUTRAL -> "\n\n=== Сценарий завершён. ===";
+                default -> "";
+            };
+            storyTextArea.appendText(message);
+            Button restart = new Button("Вернуться к списку сценариев");
+            restart.getStyleClass().add("btn-primary");
+            restart.setOnAction(e -> showSelectionView());
+            choicesBox.getChildren().add(restart);
+        } catch (Exception e) {
+            LOG.error("Ошибка отображения концовки: {}", e.getMessage(), e);
+            statusLabel.setText("Ошибка: " + e.getMessage());
+        }
     }
 
     /**

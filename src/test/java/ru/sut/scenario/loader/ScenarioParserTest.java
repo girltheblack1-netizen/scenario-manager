@@ -8,7 +8,6 @@ import ru.sut.scenario.core.EndingType;
 import ru.sut.scenario.core.Scenario;
 import ru.sut.scenario.core.ScenarioNode;
 
-
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
@@ -163,5 +162,27 @@ class ScenarioParserTest {
         Scenario scenario = parser.parseLines(lines, "test");
         assertEquals("С комментариями", scenario.getTitle());
         assertEquals(1, scenario.getNodeCount());
+    }
+
+    @Test
+    @DisplayName("Ошибка при дублирующемся идентификаторе узла")
+    void parseDuplicateNodeId() {
+        List<String> lines = List.of(
+            "title: T",
+            "start: a",
+            "[a]",
+            "TEXT: первый узел",
+            "CHOICE: дальше -> b",
+            "[b]",
+            "TEXT: второй узел",
+            "END: neutral",
+            "[a]",
+            "TEXT: дубликат"
+        );
+        ScenarioParseException ex = assertThrows(
+            ScenarioParseException.class,
+            () -> parser.parseLines(lines, "test")
+        );
+        assertTrue(ex.getMessage().contains("Повторяющийся идентификатор"));
     }
 }
